@@ -1,0 +1,267 @@
+﻿
+@page
+@model IndexModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+
+    <div class="mb-4">
+
+        <h1 class="display-6 fw-bold">
+            Performance Management System
+        </h1>
+
+        <p class="text-muted mb-0">
+            Manage positions, performance goals, targets, and performance data
+            in one place.
+        </p>
+
+    </div>
+
+    <!-- Summary Cards -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Positions -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted text-uppercase">
+                        Positions
+                    </h6>
+
+                    <h2 class="display-6 fw-bold">
+                        @Model.PositionCount
+                    </h2>
+
+                    <p class="text-muted mb-3">
+                        Positions configured in the PMS.
+                    </p>
+
+                    <a asp-page="/Positions/Index"
+                       class="btn btn-outline-primary">
+                        Manage Positions
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Goals -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted text-uppercase">
+                        Performance Goals
+                    </h6>
+
+                    <h2 class="display-6 fw-bold">
+                        @Model.GoalCount
+                    </h2>
+
+                    <p class="text-muted mb-3">
+                        Performance goals configured in the system.
+                    </p>
+
+                    <a asp-page="/Goals/Index"
+                       class="btn btn-outline-primary">
+                        Manage Goals
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Targets -->
+
+        <div class="col-md-4">
+
+            <div class="card shadow-sm h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted text-uppercase">
+                        Performance Targets
+                    </h6>
+
+                    <h2 class="display-6 fw-bold">
+                        @Model.TargetCount
+                    </h2>
+
+                    <p class="text-muted mb-3">
+                        Performance targets configured in the system.
+                    </p>
+
+                    <a asp-page="/Targets/Index"
+                       class="btn btn-outline-primary">
+                        Manage Targets
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                Quick Actions
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-6 col-lg-3">
+
+                    <a asp-page="/Positions/Index"
+                       class="btn btn-primary w-100 py-3">
+
+                        Manage Positions
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+
+                    <a asp-page="/Goals/Index"
+                       class="btn btn-primary w-100 py-3">
+
+                        Manage Goals
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+
+                    <a asp-page="/Import/Index"
+                       class="btn btn-success w-100 py-3">
+
+                        Import Excel
+
+                    </a>
+
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+
+                    <a asp-page="/Export/Index"
+                       class="btn btn-success w-100 py-3">
+
+                        Export Excel
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- System Overview -->
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+                System Overview
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <h6>Workflow</h6>
+
+                    <ol class="text-muted">
+
+                        <li>
+                            Create or import positions.
+                        </li>
+
+                        <li>
+                            Define performance goals.
+                        </li>
+
+                        <li>
+                            Add performance targets and weights.
+                        </li>
+
+                        <li>
+                            Record actual performance.
+                        </li>
+
+                        <li>
+                            Export selected performance data to Excel.
+                        </li>
+
+                    </ol>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <h6>Target Rules</h6>
+
+                    <p class="text-muted mb-2">
+                        The system supports two target rules:
+                    </p>
+
+                    <ul class="text-muted">
+
+                        <li>
+                            <strong>Can Exceed</strong>
+                            - achievement can go above 100%.
+                        </li>
+
+                        <li>
+                            <strong>Cannot Exceed</strong>
+                            - achievement is capped at 100%.
+                        </li>
+
+                    </ul>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

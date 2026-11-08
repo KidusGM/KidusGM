@@ -1,0 +1,99 @@
+@page
+@model PMS.Pages.Positions.IndexModel
+
+@{
+    ViewData["Title"] = "Positions";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Positions</h1>
+            <p class="text-muted mb-0">
+                Manage the positions used by the Performance Management System.
+            </p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Add Position</h5>
+
+            <form method="post" asp-page-handler="Add" class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="NewPositionName" class="form-label">
+                        Position Name
+                    </label>
+
+                    <input asp-for="NewPositionName"
+                           class="form-control"
+                           placeholder="e.g. Project Manager" />
+
+                    <span asp-validation-for="NewPositionName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100">
+                        Add Position
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Positions</h5>
+
+            @if (Model.Positions.Count == 0)
+            {
+                <div class="alert alert-info mb-0">
+                    No positions have been added yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">ID</th>
+                                <th>Position</th>
+                                <th style="width: 120px;">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var position in Model.Positions)
+                            {
+                                <tr>
+                                    <td>@position.Id</td>
+                                    <td>@position.Name</td>
+                                    <td>
+                                        <form method="post"
+                                              asp-page-handler="Delete"
+                                              onsubmit="return confirm('Delete this position?');">
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@position.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

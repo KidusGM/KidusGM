@@ -1,0 +1,23 @@
+```gitignore
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build output
+bin/
+obj/
+
+# ASP.NET local development
+appsettings.Development.json
+
+# Local uploaded/imported files
+App_Data/Uploads/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+```

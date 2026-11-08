@@ -1,0 +1,327 @@
+﻿@page
+@model PMS.Pages.Targets.IndexModel
+
+@{
+    ViewData["Title"] = "Performance Targets";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="mb-1">Performance Targets</h1>
+            <p class="text-muted mb-0">
+                Add targets, KPIs, and calculate performance results.
+            </p>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Add Performance Target</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post" asp-page-handler="Add">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="GoalId" class="form-label">
+                            Goal / Objective
+                        </label>
+
+                        <select asp-for="GoalId" class="form-select">
+                            <option value="0">-- Select Goal --</option>
+
+                            @foreach (var goal in Model.Goals)
+                            {
+                                <option value="@goal.Id">
+                                    @goal.Position.Name -
+                                    @goal.GoalObjective
+                                    @if (!string.IsNullOrWhiteSpace(goal.TargetPeriod))
+                                    {
+                                        <text> (@goal.TargetPeriod)</text>
+                                    }
+                                </option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="GoalId"
+                              class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Target" class="form-label">
+                            Target
+                        </label>
+
+                        <input asp-for="Target"
+                               class="form-control"
+                               placeholder="Example: 100" />
+
+                        <small class="text-muted">
+                            Use a numeric value when this target will be calculated.
+                        </small>
+
+                        <span asp-validation-for="Target"
+                              class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TargetDefinition" class="form-label">
+                            Target Definition
+                        </label>
+
+                        <textarea asp-for="TargetDefinition"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Describe how the target is measured"></textarea>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="KPI" class="form-label">
+                            KPI
+                        </label>
+
+                        <input asp-for="KPI"
+                               class="form-control"
+                               placeholder="Example: Project completion rate" />
+
+                        <span asp-validation-for="KPI"
+                              class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Weight" class="form-label">
+                            Weight (%)
+                        </label>
+
+                        <input asp-for="Weight"
+                               type="number"
+                               step="0.01"
+                               min="0.01"
+                               max="100"
+                               class="form-control"
+                               placeholder="Example: 25" />
+
+                        <span asp-validation-for="Weight"
+                              class="text-danger">
+                        </span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="TargetRule" class="form-label">
+                            Target Rule
+                        </label>
+
+                        <select asp-for="TargetRule"
+                                class="form-select">
+
+                            <option value="CanExceed">
+                                Can Exceed
+                            </option>
+
+                            <option value="CannotExceed">
+                                Cannot Exceed
+                            </option>
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit"
+                            class="btn btn-primary">
+                        Add Target
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    <div class="card shadow-sm">
+
+        <div class="card-header">
+            <h5 class="mb-0">Performance Results</h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (Model.Targets.Count == 0)
+            {
+                <div class="p-4 text-muted">
+                    No performance targets have been added yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-striped table-hover mb-0">
+
+                        <thead>
+                            <tr>
+                                <th>Position</th>
+                                <th>Goal</th>
+                                <th>Target</th>
+                                <th>KPI</th>
+                                <th>Weight</th>
+                                <th>Rule</th>
+                                <th>Actual</th>
+                                <th>Achievement</th>
+                                <th>Score</th>
+                                <th>Calculate</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var target in Model.Targets)
+                            {
+                                <tr>
+
+                                    <td>
+                                        @target.Goal.Position.Name
+                                    </td>
+
+                                    <td>
+                                        @target.Goal.GoalObjective
+                                    </td>
+
+                                    <td>
+                                        @target.Target
+                                    </td>
+
+                                    <td>
+                                        @target.KPI
+                                    </td>
+
+                                    <td>
+                                        @target.Weight.ToString("0.##")%
+                                    </td>
+
+                                    <td>
+                                        @(target.TargetRule == "CannotExceed"
+                                            ? "Cannot Exceed"
+                                            : "Can Exceed")
+                                    </td>
+
+                                    <td>
+                                        @if (target.ActualValue.HasValue)
+                                        {
+                                            @target.ActualValue.Value.ToString("0.##")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not calculated</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (target.AchievementPercent.HasValue)
+                                        {
+                                            <strong>
+                                                @target.AchievementPercent.Value.ToString("0.##")%
+                                            </strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (target.Score.HasValue)
+                                        {
+                                            <strong>
+                                                @target.Score.Value.ToString("0.##")
+                                            </strong>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <form method="post"
+                                              asp-page-handler="Calculate"
+                                              class="d-flex gap-2">
+
+                                            <input type="hidden"
+                                                   name="CalculateTargetId"
+                                                   value="@target.Id" />
+
+                                            <input type="number"
+                                                   name="ActualValue"
+                                                   step="0.01"
+                                                   min="0"
+                                                   class="form-control form-control-sm"
+                                                   style="width: 100px;"
+                                                   placeholder="Actual"
+                                                   required />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-success">
+                                                Calculate
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                    <td>
+                                        <form method="post"
+                                              asp-page-handler="Delete"
+                                              onsubmit="return confirm('Delete this target?');">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@target.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+
+                                        </form>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

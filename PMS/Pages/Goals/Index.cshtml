@@ -1,0 +1,169 @@
+@page
+@model PMS.Pages.Goals.IndexModel
+
+@{
+    ViewData["Title"] = "Performance Goals";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <h1 class="mb-1">Performance Goals</h1>
+        <p class="text-muted mb-0">
+            Create and manage performance goals for each position.
+        </p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Add Performance Goal</h5>
+
+            <form method="post" asp-page-handler="Add">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label asp-for="PositionId" class="form-label">
+                            Position
+                        </label>
+
+                        <select asp-for="PositionId" class="form-select">
+                            <option value="0">-- Select Position --</option>
+
+                            @foreach (var position in Model.Positions)
+                            {
+                                <option value="@position.Id">
+                                    @position.Name
+                                </option>
+                            }
+                        </select>
+
+                        <span asp-validation-for="PositionId"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="BudgetYear" class="form-label">
+                            Budget Year
+                        </label>
+
+                        <input asp-for="BudgetYear"
+                               type="number"
+                               class="form-control"
+                               placeholder="e.g. 2026" />
+
+                        <span asp-validation-for="BudgetYear"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="GoalObjective" class="form-label">
+                            Goal / Objective
+                        </label>
+
+                        <textarea asp-for="GoalObjective"
+                                  class="form-control"
+                                  rows="3"
+                                  placeholder="Enter the performance goal or objective"></textarea>
+
+                        <span asp-validation-for="GoalObjective"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="TargetPeriod" class="form-label">
+                            Target Period
+                        </label>
+
+                        <select asp-for="TargetPeriod" class="form-select">
+                            <option value="">-- Select Period --</option>
+                            <option value="1st Half">1st Half</option>
+                            <option value="2nd Half">2nd Half</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6 d-flex align-items-end">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Add Goal
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Existing Goals</h5>
+
+            @if (Model.Goals.Count == 0)
+            {
+                <div class="alert alert-info mb-0">
+                    No performance goals have been added yet.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Position</th>
+                                <th>Goal / Objective</th>
+                                <th>Period</th>
+                                <th>Budget Year</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var goal in Model.Goals)
+                            {
+                                <tr>
+                                    <td>@goal.Id</td>
+
+                                    <td>
+                                        @goal.Position.Name
+                                    </td>
+
+                                    <td>
+                                        @goal.GoalObjective
+                                    </td>
+
+                                    <td>
+                                        @(goal.TargetPeriod ?? "-")
+                                    </td>
+
+                                    <td>
+                                        @(goal.BudgetYear?.ToString() ?? "-")
+                                    </td>
+
+                                    <td>
+                                        <form method="post"
+                                              asp-page-handler="Delete"
+                                              onsubmit="return confirm('Delete this goal?');">
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@goal.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

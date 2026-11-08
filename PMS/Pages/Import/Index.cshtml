@@ -1,0 +1,661 @@
+﻿@page
+@model PMS.Pages.Import.IndexModel
+
+@{
+    ViewData["Title"] = "Excel Import";
+}
+
+<style>
+    .import-table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: auto;
+        max-height: 650px;
+        border: 1px solid #dee2e6;
+    }
+
+    .import-table {
+        width: max-content;
+        min-width: 1400px;
+        margin-bottom: 0;
+    }
+
+    .import-table th,
+    .import-table td {
+        vertical-align: top;
+        padding: 8px 10px;
+    }
+
+    .import-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        white-space: nowrap;
+        background-color: #212529;
+        color: white;
+    }
+
+    .import-table .select-column {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        width: 70px;
+        min-width: 70px;
+        max-width: 70px;
+        text-align: center;
+        background-color: gray;
+    }
+
+   
+
+    .import-table tbody tr:nth-child(even) .select-column,
+    .import-table tbody tr:nth-child(even) .row-number-column {
+        background-color: #f2f2f2;
+    }
+
+    .import-table .data-column {
+        min-width: 180px;
+        max-width: 350px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .import-table .wide-column {
+        min-width: 450px;
+        max-width: 650px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .import-table .goal-column {
+        min-width: 300px;
+        max-width: 400px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .import-table .target-column {
+        min-width: 180px;
+        max-width: 250px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .import-table .small-column {
+        min-width: 120px;
+        max-width: 160px;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .column-selection-box {
+        min-height: 40px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h1 class="mb-1">Excel Import</h1>
+
+        <p class="text-muted mb-0">
+            Upload the PMS Excel workbook and choose exactly which
+            rows and columns you want to import.
+        </p>
+    </div>
+
+
+    @if (TempData["ImportSuccess"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["ImportSuccess"]
+        </div>
+    }
+
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">
+                1. Upload Excel File
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  asp-page-handler="Upload">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3">
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="ExcelFile"
+                           class="form-label">
+                        Excel File
+                    </label>
+
+                    <input asp-for="ExcelFile"
+                           type="file"
+                           accept=".xlsx"
+                           class="form-control" />
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Upload & Read Excel
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+
+    @if (Model.Sheets.Count > 0)
+    {
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5 class="mb-0">
+                    2. Select Position
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <div class="mb-3">
+
+                    <label asp-for="PositionId"
+                           class="form-label">
+                        Position
+                    </label>
+
+<select asp-for="PositionId"
+        class="form-select"
+        id="positionSelect">
+
+                        <option value="0">
+                            -- Select Position --
+                        </option>
+
+                        @foreach (var position in Model.Positions)
+                        {
+                            <option value="@position.Id">
+                                @position.Name
+                            </option>
+                        }
+
+                    </select>
+
+                    <span asp-validation-for="PositionId"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="card shadow-sm mb-4">
+
+            <div class="card-header">
+                <h5 class="mb-0">
+                    3. Select Excel Sheet
+                </h5>
+            </div>
+
+            <div class="card-body">
+
+                <form method="post"
+                      asp-page-handler="Preview">
+                      <input type="hidden"
+       asp-for="PositionId"
+       id="previewPositionId" />
+
+                    <div class="mb-3">
+
+                        <label asp-for="SelectedSheet"
+                               class="form-label">
+                            Sheet
+                        </label>
+
+                        <select asp-for="SelectedSheet"
+                                class="form-select">
+
+                            @foreach (var sheet in Model.Sheets)
+                            {
+                                <option value="@sheet">
+                                    @sheet
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-outline-primary">
+                        Preview Selected Sheet
+                    </button>
+
+                </form>
+
+                <p class="text-muted mt-3 mb-0">
+
+                    <strong>Available sheets:</strong>
+
+                    @string.Join(", ", Model.Sheets)
+
+                </p>
+
+            </div>
+        </div>
+
+
+        @if (Model.PreviewRows.Count > 0)
+        {
+            <form method="post"
+                  asp-page-handler="Import">
+
+                <input type="hidden"
+       name="PositionId"
+       id="importPositionId"
+       value="@Model.PositionId" />
+
+                <input type="hidden"
+                       asp-for="SelectedSheet" />
+
+
+                <!-- COLUMN SELECTION -->
+
+                <div class="card shadow-sm mb-4">
+
+                    <div class="card-header">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+                                <h5 class="mb-1">
+                                    4. Select Columns
+                                </h5>
+
+                                <small class="text-muted">
+                                    Required PMS columns are selected automatically.
+                                </small>
+                            </div>
+
+                            <div>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                        onclick="selectAllColumns()">
+                                    Select All
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        onclick="clearOptionalColumns()">
+                                    Clear Optional
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            @foreach (var column in Model.Columns)
+                            {
+                                <div class="col-md-4 col-lg-3 mb-2">
+
+                                    <div class="form-check column-selection-box">
+
+                                        <input class="form-check-input column-checkbox"
+                                               type="checkbox"
+                                               name="SelectedColumns"
+                                               value="@column.Number"
+                                               id="column_@column.Number"
+                                               checked="@column.IsSelected"
+                                               disabled="@column.IsRequired" />
+
+                                        <label class="form-check-label"
+                                               for="column_@column.Number">
+
+                                            @column.Name
+
+                                            @if (column.IsRequired)
+                                            {
+                                                <span class="badge bg-secondary ms-1">
+                                                    Required
+                                                </span>
+                                            }
+
+                                        </label>
+
+                                    </div>
+
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="alert alert-info mt-3 mb-0">
+
+                            <strong>Required columns:</strong>
+
+                            Goal/Objective, Target Period, Year,
+                            Target, Target Definition, KPI and Weight.
+
+                        </div>
+
+                    </div>
+                </div>
+
+
+                <!-- ROW SELECTION -->
+
+                <div class="card shadow-sm mb-4">
+
+                    <div class="card-header">
+
+                        <div class="d-flex justify-content-between align-items-center">
+
+                            <div>
+
+                                <h5 class="mb-1">
+                                    5. Select Rows
+                                </h5>
+
+                                <small class="text-muted">
+                                    Choose the rows you want to import.
+                                </small>
+
+                            </div>
+
+                            <div>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-primary me-1"
+                                        onclick="selectAllRows()">
+                                    Select All
+                                </button>
+
+                                <button type="button"
+                                        class="btn btn-sm btn-outline-secondary"
+                                        onclick="clearAllRows()">
+                                    Clear All
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-body p-0">
+
+                        <div class="import-table-wrapper">
+
+                            <table class="table table-bordered table-striped table-hover import-table">
+
+                                <thead>
+
+                                    <tr>
+
+                                        <th class="select-column">
+                                            Select
+                                        </th>
+
+                                       
+
+                                        @foreach (var column in Model.Columns)
+                                        {
+                                            var cssClass = "data-column";
+
+                                            if (column.Number == 2)
+                                            {
+                                                cssClass = "goal-column";
+                                            }
+                                            else if (column.Number == 5)
+                                            {
+                                                cssClass = "target-column";
+                                            }
+                                            else if (column.Number == 6)
+                                            {
+                                                cssClass = "wide-column";
+                                            }
+                                            else if (column.Number == 7)
+                                            {
+                                                cssClass = "data-column";
+                                            }
+                                            else if (column.Number == 8)
+                                            {
+                                                cssClass = "small-column";
+                                            }
+
+                                            <th class="@cssClass">
+                                                @column.Name
+                                            </th>
+                                        }
+
+                                    </tr>
+
+                                </thead>
+
+                                <tbody>
+
+                                    @for (var i = 0; i < Model.PreviewRows.Count; i++)
+                                    {
+                                        var row = Model.PreviewRows[i];
+
+                                        <tr>
+
+                                            <td class="select-column">
+
+                                                <input type="checkbox"
+                                                       class="form-check-input row-checkbox"
+                                                       name="SelectedRows"
+                                                       value="@row.RowNumber"
+                                                       checked="@row.IsSelected" />
+
+                                            </td>
+
+                                            
+
+                                            @for (var j = 0; j < row.Values.Count; j++)
+                                            {
+                                                var columnNumber =
+                                                    Model.Columns[j].Number;
+
+                                                var cssClass = "data-column";
+
+                                                if (columnNumber == 2)
+                                                {
+                                                    cssClass = "goal-column";
+                                                }
+                                                else if (columnNumber == 5)
+                                                {
+                                                    cssClass = "target-column";
+                                                }
+                                                else if (columnNumber == 6)
+                                                {
+                                                    cssClass = "wide-column";
+                                                }
+                                                else if (columnNumber == 8)
+                                                {
+                                                    cssClass = "small-column";
+                                                }
+
+                                                <td class="@cssClass">
+                                                    @row.Values[j]
+                                                </td>
+                                            }
+
+                                        </tr>
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- IMPORT -->
+
+                <div class="card shadow-sm mb-4">
+
+                    <div class="card-header">
+
+                        <h5 class="mb-0">
+                            6. Import Selected Data
+                        </h5>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <p class="text-muted">
+                            The selected rows and columns will be imported
+                            into the PMS database for the selected position.
+                        </p>
+
+                        <button type="submit"
+                                class="btn btn-success btn-lg">
+
+                            Import Selected Data
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+        }
+    }
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        function selectAllRows() {
+
+            document
+                .querySelectorAll(".row-checkbox")
+                .forEach(function (checkbox) {
+                    checkbox.checked = true;
+                });
+
+        }
+
+
+        function clearAllRows() {
+
+            document
+                .querySelectorAll(".row-checkbox")
+                .forEach(function (checkbox) {
+                    checkbox.checked = false;
+                });
+
+        }
+
+
+        function selectAllColumns() {
+
+            document
+                .querySelectorAll(".column-checkbox")
+                .forEach(function (checkbox) {
+
+                    if (!checkbox.disabled) {
+                        checkbox.checked = true;
+                    }
+
+                });
+
+        }
+
+
+        function clearOptionalColumns() {
+
+            document
+                .querySelectorAll(".column-checkbox")
+                .forEach(function (checkbox) {
+
+                    if (!checkbox.disabled) {
+                        checkbox.checked = false;
+                    }
+
+                });
+
+        }
+document.addEventListener("DOMContentLoaded", function () {
+
+    const positionSelect = document.getElementById("positionSelect");
+    const previewPositionId = document.getElementById("previewPositionId");
+    const importPositionId = document.getElementById("importPositionId");
+
+    function syncPosition() {
+
+        if (!positionSelect) {
+            return;
+        }
+
+        const value = positionSelect.value;
+
+        if (previewPositionId) {
+            previewPositionId.value = value;
+        }
+
+        if (importPositionId) {
+            importPositionId.value = value;
+        }
+    }
+
+    if (positionSelect) {
+
+        // Set the value immediately
+        syncPosition();
+
+        // Update whenever the user changes position
+        positionSelect.addEventListener("change", function () {
+            syncPosition();
+        });
+    }
+
+    // Make absolutely sure the Import form sends
+    // the currently selected position
+    const importForm = document.querySelector(
+        'form[asp-page-handler="Import"]'
+    );
+
+    if (importForm) {
+
+        importForm.addEventListener("submit", function () {
+            syncPosition();
+        });
+    }
+
+});
+
+    </script>
+}
