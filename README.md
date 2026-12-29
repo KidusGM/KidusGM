@@ -49,6 +49,14 @@ Full-stack social media application with authentication, posts, comments, users,
 
 ---
 
+intment application designed to make appointment management more accessible and convenient.
+
+Technologies: Full-Stack Web Development
+
+🌐 Live Demo: https://clinic-appointment-sand.vercel.app/
+
+🔗 GitHub: https://github.com/KidusGM
+
 ### ⚡ MERN Crash Course
 
 Full-stack MERN application built with React, Vite, Chakra UI, Zustand, Express, and MongoDB.
